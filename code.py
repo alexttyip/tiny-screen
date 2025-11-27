@@ -67,41 +67,12 @@ start_time = system_time.monotonic()
 
 current_index = 0  # keeps track of the index of the temperature we're showing
 
-# activity_name = None
-# distance_in_m = None
-# moving_time_in_s = None
-# activity_type = None
-# kudos_count = None
-# moving_time_formatted = None
-
-with requests.get(weather_url,
-                  headers={
-                      'Content-Type': 'application/json',
-                      'Authorization': 'Bearer {}'.format(access_token)
-                  }
-                  ) as response:
-    print(f"Response code: {response.status_code}")
-
-    json_resp = response.json()[0]
-
-    activity_name = json_resp["name"]
-    distance_in_m = json_resp["distance"]
-    moving_time_in_s = json_resp["moving_time"]
-    activity_type = json_resp["type"]
-    kudos_count = json_resp["kudos_count"]
-
-    moving_time_hr = moving_time_in_s // 3600
-    moving_time_min = (moving_time_in_s % 3600) // 60
-    moving_time_sec = moving_time_in_s % 60
-
-    moving_time_formatted = ""
-    if moving_time_hr > 0:
-        moving_time_formatted += f"{moving_time_hr}h "
-
-    if moving_time_min > 0:
-        moving_time_formatted += f"{moving_time_min}m "
-
-    moving_time_formatted += f"{moving_time_sec}s"
+activity_name = None
+distance_in_m = None
+moving_time_in_s = None
+activity_type = None
+kudos_count = None
+moving_time_formatted = None
 
 # Main loop
 while True:
@@ -110,6 +81,30 @@ while True:
     # The body of this if statement is only run every UPDATE_INTERVAL_MS milliseconds
     if activity_name is None or current_time - start_time > (UPDATE_INTERVAL_MS / 1000.0):
         # Maybe you could call an api here?
+        with requests.get(weather_url, headers={'Authorization': 'Bearer {}'.format(access_token)}) as response:
+            print(f"Response code: {response.status_code}")
+
+            json_resp = response.json()[0]
+
+            activity_name = json_resp["name"]
+            distance_in_m = json_resp["distance"]
+            moving_time_in_s = json_resp["moving_time"]
+            activity_type = json_resp["type"]
+            kudos_count = json_resp["kudos_count"]
+
+            moving_time_hr = moving_time_in_s // 3600
+            moving_time_min = (moving_time_in_s % 3600) // 60
+            moving_time_sec = moving_time_in_s % 60
+
+            moving_time_formatted = ""
+            if moving_time_hr > 0:
+                moving_time_formatted += f"{moving_time_hr}h "
+
+            if moving_time_min > 0:
+                moving_time_formatted += f"{moving_time_min}m "
+
+            moving_time_formatted += f"{moving_time_sec}s"
+
         start_time = current_time
 
     # The code below uses the drawing api to render to the screen, see https://learn.adafruit.com/circuitpython-display-support-using-displayio/ui-quickstart
