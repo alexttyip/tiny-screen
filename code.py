@@ -66,6 +66,7 @@ UPDATE_INTERVAL_MS = int(os.getenv("UPDATE_INTERVAL_MS"))
 start_time = system_time.monotonic()
 
 current_index = 0  # keeps track of the index of the temperature we're showing
+page_number = 1
 
 activity_name = None
 distance_in_m = None
@@ -73,6 +74,10 @@ moving_time_in_s = None
 activity_type = None
 kudos_count = None
 moving_time_formatted = None
+average_speed_kmh = None
+max_speed_kmh = None
+average_hr = None
+max_hr = None
 
 # Main loop
 while True:
@@ -92,6 +97,11 @@ while True:
             activity_type = json_resp["type"]
             kudos_count = json_resp["kudos_count"]
 
+            average_speed_kmh = json_resp["average_speed"] * 3.6
+            max_speed_kmh = json_resp["max_speed"] * 3.6
+            average_hr = json_resp["average_heartrate"]
+            max_hr = json_resp["max_heartrate"]
+
             moving_time_hr = moving_time_in_s // 3600
             moving_time_min = (moving_time_in_s % 3600) // 60
             moving_time_sec = moving_time_in_s % 60
@@ -106,6 +116,7 @@ while True:
             moving_time_formatted += f"{moving_time_sec}s"
 
         start_time = current_time
+        page_number = (page_number + 1) % 2
 
     # The code below uses the drawing api to render to the screen, see https://learn.adafruit.com/circuitpython-display-support-using-displayio/ui-quickstart
     my_display_group = displayio.Group()  # https://learn.adafruit.com/circuitpython-display-support-using-displayio/ui-quickstart#groups-3033357
@@ -118,29 +129,60 @@ while True:
     heading.scale = 2
     my_display_group.append(heading)
 
-    activity_name_label = label.Label(terminalio.FONT, text=f"Name: {activity_name}")
-    activity_name_label.x = 50
-    activity_name_label.y = 80
-    activity_name_label.scale = 2
-    my_display_group.append(activity_name_label)
+    if page_number == 0:
+        activity_name_label = label.Label(terminalio.FONT, text=f"Name: {activity_name}")
+        activity_name_label.x = 50
+        activity_name_label.y = 80
+        activity_name_label.scale = 2
+        my_display_group.append(activity_name_label)
 
-    activity_type_label = label.Label(terminalio.FONT, text=f"Type: {activity_type}")
-    activity_type_label.x = 50
-    activity_type_label.y = 110
-    activity_type_label.scale = 2
-    my_display_group.append(activity_type_label)
+        activity_type_label = label.Label(terminalio.FONT, text=f"Type: {activity_type}")
+        activity_type_label.x = 50
+        activity_type_label.y = 110
+        activity_type_label.scale = 2
+        my_display_group.append(activity_type_label)
 
-    moving_time_label = label.Label(terminalio.FONT, text=f"Moving Time: {moving_time_formatted}")
-    moving_time_label.x = 50
-    moving_time_label.y = 140
-    moving_time_label.scale = 2
-    my_display_group.append(moving_time_label)
+        moving_time_label = label.Label(terminalio.FONT, text=f"Moving Time: {moving_time_formatted}")
+        moving_time_label.x = 50
+        moving_time_label.y = 140
+        moving_time_label.scale = 2
+        my_display_group.append(moving_time_label)
 
-    kudos_count_label = label.Label(terminalio.FONT, text=f"Kudos Count: {kudos_count}")
-    kudos_count_label.x = 50
-    kudos_count_label.y = 170
-    kudos_count_label.scale = 2
-    my_display_group.append(kudos_count_label)
+        kudos_count_label = label.Label(terminalio.FONT, text=f"Kudos Count: {kudos_count}")
+        kudos_count_label.x = 50
+        kudos_count_label.y = 170
+        kudos_count_label.scale = 2
+        my_display_group.append(kudos_count_label)
+    elif page_number == 1:
+        distance_label = label.Label(terminalio.FONT, text=f"Distance: {distance_in_m / 1000:.2f} km")
+        distance_label.x = 50
+        distance_label.y = 80
+        distance_label.scale = 2
+        my_display_group.append(distance_label)
+
+        average_speed_label = label.Label(terminalio.FONT, text=f"Avg Speed: {average_speed_kmh:.2f} km/h")
+        average_speed_label.x = 50
+        average_speed_label.y = 110
+        average_speed_label.scale = 2
+        my_display_group.append(average_speed_label)
+
+        maximum_speed_label = label.Label(terminalio.FONT, text=f"Max Speed: {max_speed_kmh:.2f} km/h")
+        maximum_speed_label.x = 50
+        maximum_speed_label.y = 140
+        maximum_speed_label.scale = 2
+        my_display_group.append(maximum_speed_label)
+
+        average_hr_label = label.Label(terminalio.FONT, text=f"Avg HR: {average_hr:.0f} bpm")
+        average_hr_label.x = 50
+        average_hr_label.y = 170
+        average_hr_label.scale = 2
+        my_display_group.append(average_hr_label)
+
+        max_hr_label = label.Label(terminalio.FONT, text=f"Max HR: {max_hr:.0f} bpm")
+        max_hr_label.x = 50
+        max_hr_label.y = 200
+        max_hr_label.scale = 2
+        my_display_group.append(max_hr_label)
 
     # Here's an example of how to use the touch screen. Docs: https://docs.circuitpython.org/projects/cst8xx/en/latest/
     # The touchscreen is intialised at the start of the progam
